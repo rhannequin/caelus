@@ -3,7 +3,9 @@
 class DeepSkyRanking
   MINIMUM_ALTITUDE = Astronoby::Angle.from_degrees(15)
   SUSTAINED_AIRMASS = 2.0
-  REFERENCE_AIRMASS = 1.15
+  REFERENCE_AIRMASS = Astronoby::Airmass.from_true_altitude(
+    Astronoby::Angle.from_degrees(60)
+  )
   MOONLIT_ALTITUDE = Astronoby::Angle.from_degrees(10)
   MOON_SEPARATION_REACH = Astronoby::Angle.from_degrees(90)
 
@@ -134,20 +136,22 @@ class DeepSkyRanking
     return unless @night.dark?
 
     positions = @night.track(deep_sky_object.astronoby_deep_sky_object)
-    altitudes = positions.map { |position| position.horizontal.altitude }
+    horizontals = positions.map(&:horizontal)
+    altitudes = horizontals.map(&:altitude)
     highest = altitudes.max
     return if highest < MINIMUM_ALTITUDE
 
     Placement.new(
       deep_sky_object: deep_sky_object,
-      score: score(deep_sky_object, positions, altitudes),
+      score: score(deep_sky_object, positions, horizontals),
       highest_altitude: highest,
       highest_altitude_time: @night.times[altitudes.index(highest)]
     )
   end
 
-  def score(deep_sky_object, positions, altitudes)
-    airmasses = positions.map { |position| position.horizontal.airmass }
+  def score(deep_sky_object, positions, horizontals)
+    altitudes = horizontals.map(&:altitude)
+    airmasses = horizontals.map(&:airmass)
 
     ALTITUDE_WEIGHT * altitude_term(airmasses) +
       SUSTAINED_WEIGHT * sustained_term(airmasses) +
@@ -157,7 +161,7 @@ class DeepSkyRanking
   end
 
   def altitude_term(airmasses)
-    clamp(REFERENCE_AIRMASS / airmasses.compact.min.value)
+    clamp(REFERENCE_AIRMASS.value / airmasses.compact.min.value)
   end
 
   def sustained_term(airmasses)
@@ -189,7 +193,7 @@ class DeepSkyRanking
     glare = positions.each_index.sum do |index|
       moon = @night.moon_positions[index]
       next 0.0 if altitudes[index] < MOONLIT_ALTITUDE
-      next 0.0 unless moon.altitude.positive?
+      next 0.0 unless moon.above_horizon
 
       moon.illuminated_fraction**2 * proximity(positions[index], moon)
     end

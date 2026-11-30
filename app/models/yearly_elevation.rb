@@ -71,7 +71,7 @@ class YearlyElevation
   end
 
   def elevation_at(time)
-    elevation = @body.new(observer: @observer, time: time).horizontal.altitude
+    elevation = @body.new(observer: @observer, time: time).altitude
 
     elevation.positive? ? elevation : Astronoby::Angle.zero
   end

@@ -181,7 +181,7 @@ class Conjunction
     Sighting.new(
       date: night.date,
       time: time,
-      altitude: pair.first.horizontal.altitude,
+      altitude: pair.first.altitude,
       azimuth: pair.first.horizontal.azimuth,
       separation: pair.first.topocentric.separation_from(
         pair.second.topocentric

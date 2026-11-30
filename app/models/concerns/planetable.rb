@@ -76,7 +76,6 @@ module Planetable
       @transit_altitude ||= if rts.transit_time
         self.class
           .new(observer: @observer, time: rts.transit_time)
-          .horizontal
           .altitude
       end
     end
@@ -103,11 +102,17 @@ module Planetable
     end
 
     def horizontal
-      @horizontal ||= topocentric.horizontal(refraction: above_horizon?)
+      @horizontal ||= above_horizon? ? true_horizontal.refract : true_horizontal
+    end
+
+    def altitude
+      return horizontal.altitude unless above_horizon?
+
+      [horizontal.altitude, Astronoby::Angle.zero].max
     end
 
     def above_horizon?
-      topocentric.horizontal.altitude > horizon_angle
+      true_horizontal.altitude > horizon_angle
     end
 
     def constellation
@@ -115,6 +120,10 @@ module Planetable
     end
 
     private
+
+    def true_horizontal
+      @true_horizontal ||= topocentric.horizontal
+    end
 
     def horizon_angle
       Astronoby::Horizon.angle_for(

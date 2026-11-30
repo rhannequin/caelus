@@ -80,6 +80,19 @@ RSpec.describe Planetable, type: :model do
     end
   end
 
+  describe "#altitude" do
+    it "never puts a risen body below the horizon" do
+      moonrise = Moon.at(Time.utc(2026, 3, 20, 12), observer: paris)
+        .rts
+        .rising_time
+
+      moon = Moon.at(moonrise + 30, observer: paris)
+
+      expect(moon).to be_above_horizon
+      expect(moon.altitude).to eq(Astronoby::Angle.zero)
+    end
+  end
+
   describe ".astronoby_body" do
     it "exposes the Astronoby class behind the model" do
       expect(Jupiter.astronoby_body).to eq(Astronoby::Jupiter)

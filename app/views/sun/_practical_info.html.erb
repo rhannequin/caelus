@@ -15,8 +15,12 @@
           <%= t ".shadow_length_factor" %>
         </div>
         <div class="font-mono font-semibold">
-          <% if sun.horizontal.altitude.positive? %>
-            <%= sun.shadow_length_factor.round(2) %>x
+          <% if sun.above_horizon? %>
+            <% if sun.shadow_length_factor.finite? %>
+              <%= sun.shadow_length_factor.round(2) %>x
+            <% else %>
+              ∞
+            <% end %>
           <% else %>
             <%= t ".sun_is_set_shadow" %>
           <% end %>
@@ -35,9 +39,9 @@
           <%= t ".current_optimal_tilt" %>
         </div>
         <div class="font-mono font-semibold">
-          <% if sun.horizontal.altitude.positive? %>
+          <% if sun.above_horizon? %>
             <%= format_number(
-              sun.horizontal.altitude.degrees,
+              sun.altitude.degrees,
               unit: :degree,
               precision: 1
             ) %>
