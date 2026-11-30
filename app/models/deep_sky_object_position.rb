@@ -22,8 +22,17 @@ class DeepSkyObjectPosition
     )
   end
 
+  def above_horizon?
+    clear_of_horizon?(topocentric.horizontal)
+  end
+
   def highest_altitude
-    culmination&.position&.horizontal&.altitude
+    return unless culmination
+
+    horizontal = culmination.position.horizontal
+    return horizontal.altitude unless clear_of_horizon?(horizontal)
+
+    horizontal.refract.altitude
   end
 
   def highest_altitude_time
@@ -32,11 +41,11 @@ class DeepSkyObjectPosition
 
   def moon_separation
     return unless culmination
-    return unless moon_at_culmination.horizontal.altitude.positive?
+    return unless moon_at_culmination.above_horizon?
 
     @moon_separation ||= AngularSeparation.between(
       culmination.position.equatorial,
-      moon_at_culmination.equatorial
+      moon_at_culmination.topocentric.equatorial
     )
   end
 
@@ -51,9 +60,11 @@ class DeepSkyObjectPosition
   end
 
   def moon_at_culmination
-    @moon_at_culmination ||= Astronoby::Moon
-      .new(instant: Astronoby::Instant.from_time(culmination.time), ephem: spk)
-      .observed_by(observer)
+    @moon_at_culmination ||= Moon.at(culmination.time, observer: observer)
+  end
+
+  def clear_of_horizon?(horizontal)
+    horizontal.altitude > Astronoby::Horizon::REFRACTION_ANGLE
   end
 
   def candidate_times

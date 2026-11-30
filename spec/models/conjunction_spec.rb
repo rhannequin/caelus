@@ -237,7 +237,7 @@ RSpec.describe Conjunction, type: :model do
         :celestial_event,
         kind: CelestialEvent::MOON_PLANET_CONJUNCTION,
         primary_body: "Jupiter",
-        peak: Time.utc(2027, 6, 9, 9, 35, 20)
+        peak: Time.utc(2027, 7, 7, 1, 28, 58)
       )
 
       conjunction = described_class.new(celestial_event: event, observer: paris)

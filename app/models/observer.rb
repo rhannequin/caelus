@@ -13,6 +13,8 @@ class Observer
     :longitude,
     :elevation,
     :utc_offset,
+    :temperature,
+    :pressure,
     :earth_fixed_rotation_matrix_for,
     :geocentric_position,
     :geocentric_velocity,
