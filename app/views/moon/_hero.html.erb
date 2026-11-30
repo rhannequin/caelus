@@ -67,12 +67,12 @@
         </div>
         <div class="text-xl font-semibold">
           <%= format_number(
-            moon.topocentric.horizontal.altitude.degrees,
+            moon.horizontal.altitude.degrees,
             unit: :degree,
             precision: 1
           ) %>
         </div>
-        <% if moon.topocentric.horizontal.altitude.positive? %>
+        <% if moon.above_horizon? %>
           <div class="text-xs text-green-500">
             <%= t "shared.altitude.positive" %>
           </div>
@@ -88,14 +88,14 @@
         </div>
         <div class="text-xl font-semibold">
           <%= format_number(
-            moon.topocentric.horizontal.azimuth.degrees,
+            moon.horizontal.azimuth.degrees,
             unit: :degree,
             precision: 1
           ) %>
         </div>
         <div class="text-xs text-muted-foreground">
           <%= cardinal_direction(
-            moon.topocentric.horizontal.azimuth.degrees
+            moon.horizontal.azimuth.degrees
           ) %>
         </div>
       </div>

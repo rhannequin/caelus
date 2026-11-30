@@ -23,7 +23,12 @@ class DeepSkyObjectPosition
   end
 
   def highest_altitude
-    culmination&.position&.horizontal&.altitude
+    return unless culmination
+
+    horizontal = culmination.position.horizontal
+    return horizontal.altitude if horizontal.altitude <= Astronoby::Horizon::REFRACTION_ANGLE
+
+    horizontal.refract.altitude
   end
 
   def highest_altitude_time

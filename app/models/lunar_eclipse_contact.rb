@@ -15,10 +15,10 @@ class LunarEclipseContact
   end
 
   delegate :position_angle, to: :@geometry
-  delegate :altitude, :azimuth, to: :horizontal
+  delegate :altitude, :azimuth, to: :apparent_horizontal
 
   def above_horizon?
-    altitude > horizon_angle
+    horizontal.altitude > horizon_angle
   end
 
   private
@@ -30,10 +30,17 @@ class LunarEclipseContact
     )
   end
 
-  def horizontal
-    @horizontal ||= Astronoby::Moon
+  def topocentric
+    @topocentric ||= Astronoby::Moon
       .new(ephem: SPK.for_time(time), instant: @instant)
       .observed_by(@observer)
-      .horizontal
+  end
+
+  def horizontal
+    @horizontal ||= topocentric.horizontal
+  end
+
+  def apparent_horizontal
+    @apparent_horizontal ||= topocentric.horizontal(refraction: above_horizon?)
   end
 end

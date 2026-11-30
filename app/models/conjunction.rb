@@ -136,9 +136,7 @@ class Conjunction
     range = peak_night.range
     return false unless range&.cover?(peak_at)
 
-    bodies_at(peak_at).all? do |body|
-      body.topocentric.horizontal.altitude.positive?
-    end
+    bodies_at(peak_at).all?(&:above_horizon?)
   end
 
   def unobservable_reason
@@ -178,14 +176,13 @@ class Conjunction
 
   def sighting_at(night, time)
     pair = bodies_at(time)
-    horizontals = pair.map { |body| body.topocentric.horizontal }
-    return if horizontals.any? { |horizontal| horizontal.altitude.degrees <= 0 }
+    return unless pair.all?(&:above_horizon?)
 
     Sighting.new(
       date: night.date,
       time: time,
-      altitude: horizontals.first.altitude,
-      azimuth: horizontals.first.azimuth,
+      altitude: pair.first.horizontal.altitude,
+      azimuth: pair.first.horizontal.azimuth,
       separation: pair.first.topocentric.separation_from(
         pair.second.topocentric
       )

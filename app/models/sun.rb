@@ -37,6 +37,6 @@ class Sun
   end
 
   def shadow_length_factor
-    1 / topocentric.horizontal.altitude.tan
+    1 / horizontal.altitude.tan
   end
 end
