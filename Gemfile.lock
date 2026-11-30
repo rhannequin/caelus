@@ -81,8 +81,8 @@ GEM
       logger
       rack (>= 2.0.0)
     ast (2.4.3)
-    astronoby (0.11.0)
-      ephem (~> 0.5)
+    astronoby (0.12.0)
+      ephem (~> 0.5, >= 0.5.2)
       horologium (~> 0.1)
       iers (~> 0.3, >= 0.3.1)
       matrix (~> 0.4.2)
@@ -121,8 +121,7 @@ GEM
       railties (>= 6.1)
     drb (2.2.3)
     ed25519 (1.4.0)
-    ephem (0.5.0)
-      minitar (~> 0.12)
+    ephem (0.5.2)
       zlib (~> 3.2)
     erb (6.0.7)
     erubi (1.13.1)
@@ -181,7 +180,6 @@ GEM
     matrix (0.4.3)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
-    minitar (0.12.1)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -432,7 +430,7 @@ GEM
     xpath (3.2.0)
       nokogiri (~> 1.8)
     zeitwerk (2.8.3)
-    zlib (3.2.4)
+    zlib (3.3.0)
 
 PLATFORMS
   aarch64-linux
@@ -448,7 +446,7 @@ PLATFORMS
 
 DEPENDENCIES
   appsignal
-  astronoby (~> 0.11.0)
+  astronoby (~> 0.12.0)
   bootsnap
   brakeman
   bundler-audit
