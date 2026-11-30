@@ -67,7 +67,6 @@ module Planetable
       @rising_azimuth ||= if rts.rising_time
         self.class
           .new(observer: @observer, time: rts.rising_time)
-          .topocentric
           .horizontal
           .azimuth
       end
@@ -77,8 +76,6 @@ module Planetable
       @transit_altitude ||= if rts.transit_time
         self.class
           .new(observer: @observer, time: rts.transit_time)
-          .topocentric
-          .horizontal
           .altitude
       end
     end
@@ -87,7 +84,6 @@ module Planetable
       @setting_azimuth ||= if rts.setting_time
         self.class
           .new(observer: @observer, time: rts.setting_time)
-          .topocentric
           .horizontal
           .azimuth
       end
@@ -105,11 +101,36 @@ module Planetable
       @topocentric ||= planet.observed_by(@observer)
     end
 
+    def horizontal
+      @horizontal ||= above_horizon? ? true_horizontal.refract : true_horizontal
+    end
+
+    def altitude
+      return horizontal.altitude unless above_horizon?
+
+      [horizontal.altitude, Astronoby::Angle.zero].max
+    end
+
+    def above_horizon?
+      true_horizontal.altitude > horizon_angle
+    end
+
     def constellation
       @constellation ||= Constellation.from_astronoby(planet.constellation)
     end
 
     private
+
+    def true_horizontal
+      @true_horizontal ||= topocentric.horizontal
+    end
+
+    def horizon_angle
+      Astronoby::Horizon.angle_for(
+        body: self.class.planet_class,
+        distance: topocentric.distance
+      )
+    end
 
     def planet
       @planet ||= self.class.planet_class.new(

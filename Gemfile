@@ -1,7 +1,7 @@
 source "https://rubygems.org"
 
 gem "appsignal"
-gem "astronoby", "~> 0.11.0"
+gem "astronoby", "~> 0.12.0"
 gem "bootsnap", require: false
 gem "importmap-rails"
 gem "kamal", require: false

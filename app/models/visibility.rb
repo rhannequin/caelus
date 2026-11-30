@@ -30,19 +30,11 @@ class Visibility
   def always_above_horizon?
     return false unless never_rises_nor_sets?
 
-    altitude.positive?
+    @body.at(sample_time, observer: @observer).above_horizon?
   end
 
   def never_rises_nor_sets?
     today_body_rts.rising_time.nil? && today_body_rts.setting_time.nil?
-  end
-
-  def altitude
-    @altitude ||= @body
-      .at(sample_time, observer: @observer)
-      .topocentric
-      .horizontal
-      .altitude
   end
 
   def sample_time

@@ -15,7 +15,7 @@ class ObservingNight
 
   MoonPosition = Data.define(
     :time,
-    :altitude,
+    :above_horizon,
     :equatorial,
     :illuminated_fraction
   )
@@ -64,16 +64,12 @@ class ObservingNight
 
   def moon_positions
     @moon_positions ||= times.map do |time|
-      moon = Astronoby::Moon.new(
-        instant: Astronoby::Instant.from_time(time),
-        ephem: spk
-      )
-      observed = moon.observed_by(@observer)
+      moon = Moon.at(time, observer: @observer)
 
       MoonPosition.new(
         time: time,
-        altitude: observed.horizontal.altitude,
-        equatorial: observed.equatorial,
+        above_horizon: moon.above_horizon?,
+        equatorial: moon.topocentric.equatorial,
         illuminated_fraction: moon.illuminated_fraction
       )
     end
@@ -166,12 +162,12 @@ class ObservingNight
     start = nil
 
     moon_positions.each do |position|
-      if position.altitude.negative?
+      if position.above_horizon
+        start = nil
+      else
         start ||= position.time
         candidate = start..position.time
         longest = candidate if longest.nil? || span(candidate) > span(longest)
-      else
-        start = nil
       end
     end
 
