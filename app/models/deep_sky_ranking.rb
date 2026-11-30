@@ -2,8 +2,8 @@
 
 class DeepSkyRanking
   MINIMUM_ALTITUDE = Astronoby::Angle.from_degrees(15)
-  SUSTAINED_ALTITUDE = Astronoby::Angle.from_degrees(30)
-  REFERENCE_ALTITUDE = Astronoby::Angle.from_degrees(60)
+  SUSTAINED_AIRMASS = 2.0
+  REFERENCE_AIRMASS = 1.15
   MOONLIT_ALTITUDE = Astronoby::Angle.from_degrees(10)
   MOON_SEPARATION_REACH = Astronoby::Angle.from_degrees(90)
 
@@ -140,28 +140,32 @@ class DeepSkyRanking
 
     Placement.new(
       deep_sky_object: deep_sky_object,
-      score: score(deep_sky_object, positions, altitudes, highest),
+      score: score(deep_sky_object, positions, altitudes),
       highest_altitude: highest,
       highest_altitude_time: @night.times[altitudes.index(highest)]
     )
   end
 
-  def score(deep_sky_object, positions, altitudes, highest)
-    ALTITUDE_WEIGHT * altitude_term(highest) +
-      SUSTAINED_WEIGHT * sustained_term(altitudes) +
+  def score(deep_sky_object, positions, altitudes)
+    airmasses = positions.map { |position| position.horizontal.airmass }
+
+    ALTITUDE_WEIGHT * altitude_term(airmasses) +
+      SUSTAINED_WEIGHT * sustained_term(airmasses) +
       EASE_WEIGHT * ease_term(deep_sky_object) +
       NOTABILITY_WEIGHT * notability_term(deep_sky_object) -
       MOONLIGHT_WEIGHT * moonlight_penalty(deep_sky_object, positions, altitudes)
   end
 
-  def altitude_term(highest)
-    clamp(highest.degrees / REFERENCE_ALTITUDE.degrees)
+  def altitude_term(airmasses)
+    clamp(REFERENCE_AIRMASS / airmasses.compact.min.value)
   end
 
-  def sustained_term(altitudes)
-    sustained = altitudes.count { |altitude| altitude >= SUSTAINED_ALTITUDE }
+  def sustained_term(airmasses)
+    sustained = airmasses.compact.count do |airmass|
+      airmass <= SUSTAINED_AIRMASS
+    end
 
-    sustained / altitudes.size.to_f
+    sustained / airmasses.size.to_f
   end
 
   def ease_term(deep_sky_object)
