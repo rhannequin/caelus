@@ -41,21 +41,21 @@ class Visibility
     @date.noon
   end
 
-  def body_rts
-    @body_rts ||= Astronoby::RiseTransitSetCalculator.new(
-      body: @body.astronoby_body,
-      observer: @observer,
-      ephem: spk
-    )
-  end
-
   def today_body_rts
-    @today_body_rts ||= body_rts.event_on(@date, utc_offset: utc_offset_of(@observer))
+    @today_body_rts ||= body_rts_on(@date)
   end
 
   def tomorrow_body_rts
-    @tomorrow_body_rts ||=
-      body_rts.event_on(@date + 1, utc_offset: utc_offset_of(@observer))
+    @tomorrow_body_rts ||= body_rts_on(@date + 1)
+  end
+
+  def body_rts_on(date)
+    HorizonEvents.on(
+      sky_target,
+      observer: @observer,
+      date: date,
+      sky: sky
+    )
   end
 
   def observing_night
@@ -86,7 +86,11 @@ class Visibility
     end
   end
 
-  def spk
-    @spk ||= SPK.for_time(@date.to_time)
+  def sky_target
+    sky[@body.astronoby_body]
+  end
+
+  def sky
+    @sky ||= SPK.sky_for(@date.to_time)
   end
 end

@@ -3,9 +3,6 @@
 class MoonController < ApplicationController
   MAJOR_MOON_PHASES = 4
 
-  # More than Moon orbit period
-  EXTREMUM_LOOKAHEAD = 30.days
-
   # 3 previous days, today, and 3 next days
   WEEK_RANGE = (-3..3).to_a.freeze
 
@@ -16,18 +13,14 @@ class MoonController < ApplicationController
       "moon_next_apogee/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      extremum_calculator
-        .apoapsis_events_between(@time, @time + EXTREMUM_LOOKAHEAD)
-        .first
+      sky.moon.apogees.from(@time).first
     end
 
     @next_perigee = Rails.cache.fetch(
       "moon_next_perigee/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      extremum_calculator
-        .periapsis_events_between(@time, @time + EXTREMUM_LOOKAHEAD)
-        .first
+      sky.moon.perigees.from(@time).first
     end
 
     @upcoming_phases = Rails.cache.fetch(
@@ -68,13 +61,5 @@ class MoonController < ApplicationController
         Moon.new(observer: @observer, time: @time + i.days)
       end
     end
-  end
-
-  def extremum_calculator
-    @extremum_calculator ||= Astronoby::ExtremumCalculator.new(
-      body: Moon.planet_class,
-      primary_body: Earth.planet_class,
-      ephem: spk
-    )
   end
 end

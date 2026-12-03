@@ -10,6 +10,10 @@ class ApplicationController < ActionController::Base
   DEFAULT_LOCATION = [48.85341, 2.3488] # Paris, France
   DEFAULT_TIME_ZONE = "Europe/Paris"
 
+  ASTRONOBY_BUILD = File.basename(
+    Gem.loaded_specs.fetch("astronoby").full_gem_path
+  )
+
   class_attribute :noindex, default: false, instance_writer: false
 
   around_action :set_observer_and_time
@@ -87,7 +91,8 @@ class ApplicationController < ActionController::Base
   end
 
   def observer_daily_cache_key
-    @observer_daily_cache_key ||= "#{observer_cache_key}/#{@time.to_date}"
+    @observer_daily_cache_key ||=
+      "#{ASTRONOBY_BUILD}/#{observer_cache_key}/#{@time.to_date}"
   end
 
   def time_zone_cache_key
@@ -118,8 +123,8 @@ class ApplicationController < ActionController::Base
     cookies.signed[:time].present?
   end
 
-  def spk
-    @spk ||= SPK.for_time(@time)
+  def sky
+    @sky ||= SPK.sky_for(@time)
   end
 
   def require_cookie_consent

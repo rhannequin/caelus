@@ -9,16 +9,19 @@ class DeepSkyObjectPosition
   attr_accessor :deep_sky_object, :time, :observer, :use_ephem, :night
 
   def topocentric
-    @topocentric ||= deep_sky_object
-      .astronoby_deep_sky_object
-      .at(instant, ephem: (use_ephem ? spk : nil))
-      .observed_by(observer)
+    @topocentric ||= if use_ephem
+      sky_target.at(instant).observed_by(observer)
+    else
+      deep_sky_object.astronoby_deep_sky_object.at(instant).observed_by(observer)
+    end
   end
 
   def rts
-    @rts ||= rts_calculator.event_on(
-      local_date(time, observer),
-      utc_offset: utc_offset_of(observer)
+    @rts ||= HorizonEvents.on(
+      sky_target,
+      observer: observer,
+      date: local_date(time, observer),
+      sky: sky
     )
   end
 
@@ -81,33 +84,29 @@ class DeepSkyObjectPosition
   end
 
   def next_day_rts
-    @next_day_rts ||=
-      rts_calculator.event_on(
-        local_date(time, observer) + 1,
-        utc_offset: utc_offset_of(observer)
-      )
+    @next_day_rts ||= HorizonEvents.on(
+      sky_target,
+      observer: observer,
+      date: local_date(time, observer) + 1,
+      sky: sky
+    )
   end
 
   def position_at(moment)
-    deep_sky_object
-      .astronoby_deep_sky_object
-      .at(Astronoby::Instant.from_time(moment), ephem: spk)
+    sky_target
+      .at(Astronoby::Instant.from_time(moment))
       .observed_by(observer)
   end
 
-  def rts_calculator
-    @rts_calculator ||= Astronoby::RiseTransitSetCalculator.new(
-      body: deep_sky_object.astronoby_deep_sky_object,
-      observer: observer,
-      ephem: spk
-    )
+  def sky_target
+    @sky_target ||= sky[deep_sky_object.astronoby_deep_sky_object]
   end
 
   def instant
     @instant ||= Astronoby::Instant.from_time(time)
   end
 
-  def spk
-    @spk ||= SPK.for_time(time)
+  def sky
+    @sky ||= SPK.sky_for(time)
   end
 end

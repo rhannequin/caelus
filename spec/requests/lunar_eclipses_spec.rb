@@ -288,14 +288,15 @@ RSpec.describe LunarEclipsesController, type: :request do
       allow(Rails).to receive(:cache).and_return(
         ActiveSupport::Cache::MemoryStore.new
       )
-      allow(Astronoby::Moon).to receive(:eclipse_events).and_call_original
+      moon = SPK.sky_for(Time.utc(2026)).moon
+      allow(moon).to receive(:eclipses).and_call_original
 
       travel_to Time.utc(2026, 8, 25) do
         get lunar_eclipses_path(year: 2026)
         get lunar_eclipses_path(year: 2026)
         get lunar_eclipse_path(id: "2026-03-03")
 
-        expect(Astronoby::Moon).to have_received(:eclipse_events).once
+        expect(moon).to have_received(:eclipses).once
       end
     end
 
@@ -303,13 +304,17 @@ RSpec.describe LunarEclipsesController, type: :request do
       allow(Rails).to receive(:cache).and_return(
         ActiveSupport::Cache::MemoryStore.new
       )
-      allow(Astronoby::Moon).to receive(:eclipse_events).and_call_original
+      moon_2026 = SPK.sky_for(Time.utc(2026)).moon
+      moon_2027 = SPK.sky_for(Time.utc(2027)).moon
+      allow(moon_2026).to receive(:eclipses).and_call_original
+      allow(moon_2027).to receive(:eclipses).and_call_original
 
       travel_to Time.utc(2026, 8, 25) do
         get lunar_eclipses_path(year: 2026)
         get lunar_eclipses_path(year: 2027)
 
-        expect(Astronoby::Moon).to have_received(:eclipse_events).twice
+        expect(moon_2026).to have_received(:eclipses).once
+        expect(moon_2027).to have_received(:eclipses).once
       end
     end
   end

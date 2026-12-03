@@ -22,26 +22,14 @@ class HomeController < ApplicationController
       "twilight_events/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      Astronoby::TwilightCalculator.new(
-        observer: @observer,
-        ephem: spk
-      ).event_on(
-        @time.to_date,
-        utc_offset: @observer.time_zone.formatted_offset
-      )
+      Twilights.on(@time.to_date, observer: @observer, sky: sky)
     end
 
     @next_twilight_events = Rails.cache.fetch(
       "next_twilight_events/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      Astronoby::TwilightCalculator.new(
-        observer: @observer,
-        ephem: spk
-      ).event_on(
-        @time.to_date + 1,
-        utc_offset: @observer.time_zone.formatted_offset
-      )
+      Twilights.on(@time.to_date + 1, observer: @observer, sky: sky)
     end
 
     @observing_night = ObservingNight.new(

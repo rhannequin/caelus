@@ -57,17 +57,17 @@ class YearlyElevation
   end
 
   def transit_times
-    @transit_times ||= Astronoby::RiseTransitSetCalculator
-      .new(
-        body: @body.planet_class,
-        observer: @observer,
-        ephem: SPK.for_time(Time.utc(@year, 1, 1))
-      )
-      .events_between(
-        local_midnight(start_date, @observer),
-        local_midnight(end_date, @observer)
-      )
-      .transit_times
+    @transit_times ||= begin
+      sky = SPK.sky_for(Time.utc(@year, 1, 1))
+      sky
+        .over(@observer)
+        .transits(sky.public_send(@body.key))
+        .between(
+          local_midnight(start_date, @observer),
+          local_midnight(end_date, @observer)
+        )
+        .map { |instant| instant.to_time.round }
+    end
   end
 
   def elevation_at(time)

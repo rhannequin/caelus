@@ -11,7 +11,7 @@ module CelestialEvents
       astronoby_events.each do |moon_phase|
         CelestialEvent.create!(
           kind: moon_phase.phase.to_s,
-          peak_tt: Astronoby::Instant.from_time(moon_phase.time).tt
+          peak_tt: moon_phase.instant.tt
         )
       end
     end
@@ -19,26 +19,10 @@ module CelestialEvents
     private
 
     def astronoby_events
-      months.flat_map { |month| generate_phases_for_month(month) }
-    end
-
-    def generate_phases_for_month(month)
-      Astronoby::Moon.monthly_phase_events(
-        year: month.year,
-        month: month.month
+      SPK.sky.moon.phases.between(
+        @start_date.beginning_of_month,
+        @end_date.end_of_month
       )
-    end
-
-    def months
-      month = @start_date.to_date.beginning_of_month
-      last_month = @end_date.to_date.beginning_of_month
-
-      [].tap do |months|
-        while month <= last_month
-          months << month
-          month = month.next_month
-        end
-      end
     end
   end
 end

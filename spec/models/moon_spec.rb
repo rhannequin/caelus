@@ -263,7 +263,7 @@ RSpec.describe Moon, type: :model do
           latitude: Astronoby::Angle.from_degrees(80),
           longitude: Astronoby::Angle.zero
         )
-        time = Time.utc(2025, 12, 1)
+        time = Time.utc(2025, 12, 3)
 
         azimuth = described_class
           .new(observer: observer, time: time)

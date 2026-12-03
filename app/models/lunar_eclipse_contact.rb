@@ -31,9 +31,7 @@ class LunarEclipseContact
   end
 
   def topocentric
-    @topocentric ||= Astronoby::Moon
-      .new(ephem: SPK.for_time(time), instant: @instant)
-      .observed_by(@observer)
+    @topocentric ||= SPK.sky_for(time).moon.at(@instant).observed_by(@observer)
   end
 
   def horizontal

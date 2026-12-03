@@ -17,9 +17,9 @@
     </div>
     <%= render(
       DistanceBarComponent.new(
-        start_distance: next_perihelion.value.km,
+        start_distance: next_perihelion.distance.km,
         current_distance: sun.distance_from_earth.km,
-        end_distance: next_aphelion.value.km,
+        end_distance: next_aphelion.distance.km,
         start_distance_title: t(".perihelion"),
         end_distance_title: t(".aphelion")
       )

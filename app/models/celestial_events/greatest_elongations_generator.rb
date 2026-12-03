@@ -28,11 +28,7 @@ module CelestialEvents
     end
 
     def generate_greatest_elongations_for_planet(planet)
-      "Astronoby::#{planet}".constantize.greatest_elongation_events(
-        ephem: SPK.inpop19a,
-        start_time: @start_date,
-        end_time: @end_date
-      )
+      SPK.sky.public_send(planet.downcase).greatest_elongations.between(@start_date, @end_date)
     end
   end
 end
