@@ -53,13 +53,11 @@ module Planetable
     end
 
     def rts
-      @rts ||= Astronoby::RiseTransitSetCalculator.new(
-        body: self.class.planet_class,
+      @rts ||= HorizonEvents.on(
+        sky_target,
         observer: @observer,
-        ephem: spk
-      ).event_on(
-        local_date(@time, @observer),
-        utc_offset: utc_offset_of(@observer)
+        date: local_date(@time, @observer),
+        sky: sky
       )
     end
 
@@ -133,21 +131,23 @@ module Planetable
     end
 
     def planet
-      @planet ||= self.class.planet_class.new(
-        ephem: spk,
-        instant: Astronoby::Instant.from_time(@time)
-      )
+      @planet ||= sky_target.at(instant)
     end
 
     def current_earth_geometric
-      @current_earth_geometric ||= Astronoby::Earth.geometric(
-        ephem: spk,
-        instant: Astronoby::Instant.from_time(@time)
-      )
+      @current_earth_geometric ||= sky.earth.at(instant).geometric
     end
 
-    def spk
-      SPK.for_time(@time)
+    def instant
+      @instant ||= Astronoby::Instant.from_time(@time)
+    end
+
+    def sky_target
+      sky[self.class.planet_class]
+    end
+
+    def sky
+      SPK.sky_for(@time)
     end
   end
 end

@@ -50,59 +50,32 @@ class MoonInterference
 
   private
 
-  def sun_rts
-    @sun_rts ||= Astronoby::RiseTransitSetCalculator.new(
-      body: Astronoby::Sun,
-      observer: @observer,
-      ephem: spk
-    )
+  def sky
+    @sky ||= SPK.sky_for(@evening_date.to_time)
   end
 
-  def moon_rts
-    @moon_rts ||= Astronoby::RiseTransitSetCalculator.new(
-      body: Astronoby::Moon,
-      observer: @observer,
-      ephem: spk
-    )
-  end
-
-  def spk
-    @spk ||= SPK.for_time(@evening_date.to_time)
+  def horizon_events(target, date)
+    HorizonEvents.on(target, observer: @observer, date: date, sky: sky)
   end
 
   def today_sun_rts
-    @today_sun_rts ||= sun_rts.event_on(
-      @evening_date,
-      utc_offset: utc_offset_of(@observer)
-    )
+    @today_sun_rts ||= horizon_events(sky.sun, @evening_date)
   end
 
   def tomorrow_sun_rts
-    @tomorrow_sun_rts ||= sun_rts.event_on(
-      @morning_date,
-      utc_offset: utc_offset_of(@observer)
-    )
+    @tomorrow_sun_rts ||= horizon_events(sky.sun, @morning_date)
   end
 
   def today_moon_rts
-    @today_moon_rts ||= moon_rts.event_on(
-      @evening_date,
-      utc_offset: utc_offset_of(@observer)
-    )
+    @today_moon_rts ||= horizon_events(sky.moon, @evening_date)
   end
 
   def tomorrow_moon_rts
-    @tomorrow_moon_rts ||= moon_rts.event_on(
-      @morning_date,
-      utc_offset: utc_offset_of(@observer)
-    )
+    @tomorrow_moon_rts ||= horizon_events(sky.moon, @morning_date)
   end
 
   def third_day_moon_rts
-    @third_day_moon_rts ||= moon_rts.event_on(
-      @day_after_morning_date,
-      utc_offset: utc_offset_of(@observer)
-    )
+    @third_day_moon_rts ||= horizon_events(sky.moon, @day_after_morning_date)
   end
 
   def night_range

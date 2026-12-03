@@ -17,9 +17,9 @@
     </div>
     <%= render(
       DistanceBarComponent.new(
-        start_distance: next_perigee.value.km,
+        start_distance: next_perigee.distance.km,
         current_distance: moon.distance_from_earth.km,
-        end_distance: next_apogee.value.km,
+        end_distance: next_apogee.distance.km,
         start_distance_title: t(".perigee"),
         end_distance_title: t(".apogee")
       )

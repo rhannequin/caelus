@@ -19,11 +19,7 @@ module CelestialEvents
     private
 
     def astronoby_events
-      Astronoby::Moon.eclipse_events(
-        ephem: SPK.inpop19a,
-        start_time: @start_date,
-        end_time: @end_date
-      )
+      SPK.sky.moon.eclipses.between(@start_date, @end_date)
     end
   end
 end

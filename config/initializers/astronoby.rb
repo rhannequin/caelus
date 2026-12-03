@@ -8,9 +8,9 @@ IERS.configure do |config|
   config.cache_dir = Rails.root.join("storage/iers")
 end
 
-# Parse the IERS finals data at boot so the first request doesn't pay the
-# one-time lazy-parse cost.
-Rails.application.config.after_initialize { IERS::Data.finals_entries }
+# Parse the IERS Earth orientation data at boot so the first request doesn't
+# pay the one-time lazy-parse cost.
+Rails.application.config.after_initialize { IERS::Data.eop_entries }
 
 class SPK
   include Singleton
@@ -25,6 +25,26 @@ class SPK
 
   def self.for_time(time)
     instance.for_time(time)
+  end
+
+  def self.sky
+    instance.sky
+  end
+
+  def self.sky_for(time)
+    instance.sky_for(time)
+  end
+
+  def sky
+    @sky ||= Astronoby::Sky.new(inpop19a)
+  end
+
+  def sky_for(time)
+    @skies ||= {}
+    @skies[time.utc.year] ||= begin
+      spk = for_time(time)
+      spk.equal?(inpop19a) ? sky : Astronoby::Sky.new(spk)
+    end
   end
 
   def for_time(time)

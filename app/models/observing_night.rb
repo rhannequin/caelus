@@ -8,9 +8,9 @@ class ObservingNight
   ALL_DAY_TOLERANCE = 10 * 60
 
   DARKNESS_ALTITUDES = {
-    astronomical: Astronoby::Angle.from_degrees(-18),
-    nautical: Astronoby::Angle.from_degrees(-12),
-    civil: Astronoby::Angle.from_degrees(-6)
+    astronomical: Astronoby::Altitude.true(degrees: -18),
+    nautical: Astronoby::Altitude.true(degrees: -12),
+    civil: Astronoby::Altitude.true(degrees: -6)
   }.freeze
 
   MoonPosition = Data.define(
@@ -85,8 +85,8 @@ class ObservingNight
 
   def track(body)
     times.map do |time|
-      body
-        .at(Astronoby::Instant.from_time(time), ephem: spk)
+      sky[body]
+        .at(Astronoby::Instant.from_time(time))
         .observed_by(@observer)
     end
   end
@@ -102,15 +102,12 @@ class ObservingNight
   end
 
   def windows
-    @windows ||= begin
-      crossings = crossing_calculator.multiple_crossings_between(
-        noon,
-        noon + ALL_DAY,
-        altitudes: DARKNESS_ALTITUDES.values
-      )
+    @windows ||= DARKNESS_ALTITUDES.to_h do |level, altitude|
+      crossings = local_sky
+        .crossings(sky.sun, altitude)
+        .between(noon, noon + ALL_DAY)
 
-      DARKNESS_ALTITUDES.keys.zip(DARKNESS_ALTITUDES.values, crossings)
-        .to_h { |level, limit, found| [level, window(level, limit, found)] }
+      [level, window(level, altitude.angle, crossings)]
     end
   end
 
@@ -150,8 +147,8 @@ class ObservingNight
   end
 
   def solar_altitude_at(time)
-    Astronoby::Sun
-      .new(instant: Astronoby::Instant.from_time(time), ephem: spk)
+    sky.sun
+      .at(Astronoby::Instant.from_time(time))
       .observed_by(@observer)
       .horizontal
       .altitude
@@ -178,15 +175,11 @@ class ObservingNight
     range.end - range.begin
   end
 
-  def crossing_calculator
-    @crossing_calculator ||= Astronoby::AltitudeCrossingCalculator.new(
-      body: Astronoby::Sun,
-      observer: @observer,
-      ephem: spk
-    )
+  def local_sky
+    @local_sky ||= sky.over(@observer)
   end
 
-  def spk
-    @spk ||= SPK.for_time(@date.to_time)
+  def sky
+    @sky ||= SPK.sky_for(@date.to_time)
   end
 end

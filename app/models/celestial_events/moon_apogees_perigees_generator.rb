@@ -25,21 +25,16 @@ module CelestialEvents
     end
 
     def apogees
-      apsides(:apoapsis_events, CelestialEvent::MOON_APOGEE)
+      apsides(SPK.sky.moon.apogees, CelestialEvent::MOON_APOGEE)
     end
 
     def perigees
-      apsides(:periapsis_events, CelestialEvent::MOON_PERIGEE)
+      apsides(SPK.sky.moon.perigees, CelestialEvent::MOON_PERIGEE)
     end
 
-    def apsides(event_type, kind)
-      Astronoby::Moon
-        .public_send(
-          event_type,
-          ephem: SPK.inpop19a,
-          start_time: @start_date,
-          end_time: @end_date
-        )
+    def apsides(series, kind)
+      series
+        .between(@start_date, @end_date)
         .map { |event| ApsisEvent.new(kind, event.instant) }
     end
   end

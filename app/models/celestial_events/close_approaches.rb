@@ -97,10 +97,7 @@ module CelestialEvents
     end
 
     def body_at(body, time)
-      body.new(
-        instant: Astronoby::Instant.from_time(time),
-        ephem: SPK.inpop19a
-      )
+      SPK.sky.public_send(body.name.demodulize.downcase).at(Astronoby::Instant.from_time(time))
     end
   end
 end

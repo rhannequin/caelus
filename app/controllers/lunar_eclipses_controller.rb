@@ -3,10 +3,6 @@
 class LunarEclipsesController < ApplicationController
   SUPPORTED_YEARS = (1900..2100)
 
-  ASTRONOBY_BUILD = File.basename(
-    Gem.loaded_specs.fetch("astronoby").full_gem_path
-  )
-
   helper_method :lunar_eclipse_cache_key
 
   def index
@@ -38,11 +34,11 @@ class LunarEclipsesController < ApplicationController
   def lunar_eclipses(year)
     Rails.cache.fetch(lunar_eclipse_cache_key(year)) do
       start_time = Time.utc(year)
-      Astronoby::Moon.eclipse_events(
-        ephem: SPK.for_time(start_time),
-        start_time: start_time,
-        end_time: start_time.end_of_year
-      )
+      SPK
+        .sky_for(start_time)
+        .moon
+        .eclipses
+        .between(start_time, start_time.end_of_year)
     end
   end
 

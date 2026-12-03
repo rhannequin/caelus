@@ -25,25 +25,17 @@ module CelestialEvents
     end
 
     def aphelia
-      apsides(:apoapsis_events_between, CelestialEvent::EARTH_APHELION)
+      apsides(SPK.sky.earth.aphelia, CelestialEvent::EARTH_APHELION)
     end
 
     def perihelia
-      apsides(:periapsis_events_between, CelestialEvent::EARTH_PERIHELION)
+      apsides(SPK.sky.earth.perihelia, CelestialEvent::EARTH_PERIHELION)
     end
 
-    def apsides(event_type, kind)
-      extremum_calculator
-        .public_send(event_type, @start_date, @end_date)
+    def apsides(series, kind)
+      series
+        .between(@start_date, @end_date)
         .map { |event| ApsisEvent.new(kind, event.instant) }
-    end
-
-    def extremum_calculator
-      @extremum_calculator ||= Astronoby::ExtremumCalculator.new(
-        body: Earth.planet_class,
-        primary_body: Sun.planet_class,
-        ephem: SPK.inpop19a
-      )
     end
   end
 end

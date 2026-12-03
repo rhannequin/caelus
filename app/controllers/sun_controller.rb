@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class SunController < ApplicationController
-  EXTREMUM_LOOKAHEAD = 366.days
-
   def show
     @sun = Sun.new(observer: @observer, time: @time)
     @yesterday_sun = Sun.new(observer: @observer, time: @time - 1.day)
@@ -16,28 +14,21 @@ class SunController < ApplicationController
       "sun_twilight_event/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      twilight_calculator.event_on(
-        @time.to_date,
-        utc_offset: @observer.time_zone.formatted_offset
-      )
+      Twilights.on(@time.to_date, observer: @observer, sky: sky)
     end
 
     @next_perihelion = Rails.cache.fetch(
       "sun_next_perihelion/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      extremum_calculator
-        .periapsis_events_between(@time, @time + EXTREMUM_LOOKAHEAD)
-        .first
+      SPK.sky_for(@time).earth.perihelia.from(@time).first
     end
 
     @next_aphelion = Rails.cache.fetch(
       "sun_next_aphelion/#{observer_daily_cache_key}",
       expires_at: observer_end_of_day
     ) do
-      extremum_calculator
-        .apoapsis_events_between(@time, @time + EXTREMUM_LOOKAHEAD)
-        .first
+      SPK.sky_for(@time).earth.aphelia.from(@time).first
     end
     @upcoming_seasons = UpcomingSeasons.new(time: @time)
     @golden_blue_hour_calculator = GoldenBlueHourCalculator.new(
@@ -48,22 +39,5 @@ class SunController < ApplicationController
     @sub_solar_observer = SubSolarObserver.from_sun(@sun)
 
     track_page_view("sun")
-  end
-
-  private
-
-  def extremum_calculator
-    @extremum_calculator ||= Astronoby::ExtremumCalculator.new(
-      body: Earth.planet_class,
-      primary_body: Sun.planet_class,
-      ephem: spk
-    )
-  end
-
-  def twilight_calculator
-    @twilight_calculator ||= Astronoby::TwilightCalculator.new(
-      observer: @observer,
-      ephem: spk
-    )
   end
 end

@@ -28,11 +28,7 @@ module CelestialEvents
     end
 
     def generate_oppositions_for_planet(planet)
-      "Astronoby::#{planet}".constantize.opposition_events(
-        ephem: SPK.inpop19a,
-        start_time: @start_date,
-        end_time: @end_date
-      )
+      SPK.sky.public_send(planet.downcase).oppositions.between(@start_date, @end_date)
     end
   end
 end

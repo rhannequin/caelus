@@ -18,7 +18,7 @@ RSpec.describe CelestialEvents::EarthApheliaPeriheliaGenerator, type: :model do
         .to be 2
     end
 
-    it "misses an apsis within a few days of the start of the period" do
+    it "finds an apsis within a few days of the start of the period" do
       start_date = Time.utc(2026, 1, 1)
       end_date = Time.utc(2027, 1, 1)
 
@@ -26,8 +26,8 @@ RSpec.describe CelestialEvents::EarthApheliaPeriheliaGenerator, type: :model do
         .new(start_date, end_date)
         .generate
 
-      expect(CelestialEvent.of_kind(CelestialEvent::EARTH_PERIHELION))
-        .not_to exist
+      perihelion = CelestialEvent.of_kind(CelestialEvent::EARTH_PERIHELION).sole
+      expect(perihelion.peak_date).to eq Date.new(2026, 1, 3)
     end
   end
 end

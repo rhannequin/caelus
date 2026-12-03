@@ -91,10 +91,10 @@ RSpec.describe LunarEclipseContact do
   def total_eclipse_of_2025_03_14
     start_time = Time.utc(2025)
 
-    Astronoby::Moon.eclipse_events(
-      ephem: SPK.for_time(start_time),
-      start_time: start_time,
-      end_time: start_time.end_of_year
-    ).first
+    SPK.sky_for(start_time)
+      .moon
+      .eclipses
+      .between(start_time, start_time.end_of_year)
+      .first
   end
 end
