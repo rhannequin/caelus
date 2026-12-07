@@ -1,11 +1,11 @@
 GIT
   remote: https://github.com/rhannequin/astronoby.git
-  revision: 26b9d4450c9b767de12550bfd8863d926da4808f
+  revision: 069a840cfb1fbcbcfef4e1cc889d4054cf385146
   branch: main
   specs:
     astronoby (0.12.0)
       ephem (~> 0.6)
-      horologium (~> 0.1)
+      horologium (~> 0.2)
       iers (~> 0.4)
       matrix (~> 0.4.2)
 
@@ -143,7 +143,7 @@ GEM
       raabro (~> 1.4)
     globalid (1.4.0)
       activesupport (>= 6.1)
-    horologium (0.1.1)
+    horologium (0.2.0)
       iers (~> 0.3, >= 0.3.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
