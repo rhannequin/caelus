@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/rhannequin/astronoby.git
-  revision: 069a840cfb1fbcbcfef4e1cc889d4054cf385146
+  revision: a3ba17d6d3c3b5f30a2505d9222482fa5319095c
   branch: main
   specs:
     astronoby (0.12.0)
